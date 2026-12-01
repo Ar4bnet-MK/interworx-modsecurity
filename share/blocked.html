@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Access blocked — MK Security</title>
+  <style>
+    :root {
+      --bg: #070d12;
+      --panel: #0e171f;
+      --line: #1c2c38;
+      --text: #e8f1f6;
+      --muted: #8aa0ae;
+      --teal: #2dd4bf;
+      --teal-dim: rgba(45, 212, 191, 0.14);
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(45, 212, 191, 0.12), transparent 55%),
+        linear-gradient(180deg, #0a1218 0%, var(--bg) 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 36px 32px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--teal-dim);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--teal);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .brand strong { display: block; font-size: 15px; }
+    .brand span { color: var(--muted); font-size: 12px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--teal-dim);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.45rem, 3vw, 1.85rem);
+      line-height: 1.25;
+      font-weight: 750;
+    }
+    .ar {
+      direction: rtl;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .reasons {
+      margin: 18px 0 22px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .reasons strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .ar ul { padding-left: 0; padding-right: 18px; }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    a.btn {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      color: var(--text);
+      background: transparent;
+    }
+    a.btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #042f2e;
+    }
+    a.btn:hover { filter: brightness(1.08); }
+    .foot {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .code { color: var(--warn); font-family: ui-monospace, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">MK</div>
+      <div>
+        <strong>MK Security</strong>
+        <span>Ar4bNet · InterWorx protection</span>
+      </div>
+    </div>
+
+    <div class="badge">HTTP blocked</div>
+    <h1>Access blocked — MK Security</h1>
+    <p>
+      This request was blocked by host security controls
+      (<span class="code">ModSecurity</span> and/or <span class="code">Fail2Ban</span>).
+      If you believe this is a false positive, contact the site administrator.
+    </p>
+
+    <div class="reasons ar">
+      <strong>تم حظر الوصول — أمان MK</strong>
+      <p style="margin:0 0 10px">
+        تم منع هذا الطلب بواسطة أنظمة الحماية على الخادم
+        (مود سيكيورتي و/أو فيل تو بان). إذا كنت ترى أن الحظر غير صحيح، تواصل مع مسؤول الموقع.
+      </p>
+    </div>
+
+    <div class="reasons">
+      <strong>Why this happens / لماذا يحدث هذا</strong>
+      <ul>
+        <li>Suspicious URL, payload, or bot pattern (WAF / ModSecurity)</li>
+        <li>Repeated abuse or banned IP (Fail2Ban)</li>
+        <li>طلب مشبوه أو عنوان IP محظور مؤقتًا</li>
+      </ul>
+    </div>
+
+    <div class="links">
+      <a class="btn btn-primary" href="https://addons.ar4bnet.com/platform/interworx">InterWorx stack</a>
+      <a class="btn" href="https://github.com/Ar4bnet-MK">GitHub · Ar4bnet-MK</a>
+    </div>
+
+    <p class="foot">
+      Powered by <strong>ModSecurity by MK</strong>, <strong>Fail2Ban by MK</strong>, and <strong>SecureWorx by MK</strong>.
+      Sole maintainer: Ar4bnet-MK.
+    </p>
+  </main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # ModSecurity by MK (InterWorx)
 
 **Author / Owner:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (MK)  
-**Version:** 0.5.2  
+**Version:** 0.5.3  
 **Platform:** InterWorx 8 (NodeWorx / SiteWorx)
 
 cPanel-like ModSecurity (WAF) management for InterWorx: setup, OWASP CRS, domains, vendors, rules, hits, whitelist, and Fail2Ban bridge.
@@ -55,9 +55,9 @@ Prefer the hub UI? Install **SecureWorx by MK** and use **Install Stack**.
 
 ```bash
 curl -L -o interworx-modsecurity.tar.gz \
-  https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.2.tar.gz
+  https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.3.tar.gz
 tar -xzf interworx-modsecurity.tar.gz
-cd interworx-modsecurity-0.5.2
+cd interworx-modsecurity-0.5.3
 ./install.sh fresh
 ```
 
@@ -86,3 +86,9 @@ Full steps: see [INSTALL.md](INSTALL.md).
 
 Copyright © 2026 **Ar4bnet-MK (MK)**. All rights reserved.  
 See [LICENSE](LICENSE). Outside contributions are not accepted.
+
+---
+
+## Branded blocked page
+
+Installers deploy an MK security page at `/usr/share/iworx-mk-security/blocked.html` and configure Apache `ErrorDocument` for **403 / 406 / 429 / 503** (replacing the AlmaLinux default test page). Links: [InterWorx stack](https://addons.ar4bnet.com/platform/interworx) · [GitHub](https://github.com/Ar4bnet-MK).
