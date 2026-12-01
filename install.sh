@@ -75,10 +75,10 @@ find_fail2ban_pkg() {
     return 0
   fi
   for cand in \
-    "$ROOT_DIR/../interworx-fail2ban-0.4.3" \
+    "$ROOT_DIR/../interworx-fail2ban-0.4.5" \
     "$ROOT_DIR/../interworx-fail2ban-0.4.2" \
     "$ROOT_DIR/../interworx-fail2ban-0.3.0" \
-    "/root/iworx-fail2ban-release/interworx-fail2ban-0.4.3" \
+    "/root/iworx-fail2ban-release/interworx-fail2ban-0.4.5" \
     "/root/iworx-fail2ban-release/interworx-fail2ban-0.4.2" \
     "/root/iworx-fail2ban-release/interworx-fail2ban-0.3.0"
   do

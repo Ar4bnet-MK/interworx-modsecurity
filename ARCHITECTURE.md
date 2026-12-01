@@ -1,4 +1,4 @@
-# ModSecurity by MK — Brain plan
+# ModSecurity by MK — Architecture
 
 **Sole owner / only contributor:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (brand **MK**)  
 **Latest:** v0.5.4 · Homepage: https://addons.ar4bnet.com/product/interworx-modsecurity  
