@@ -29,7 +29,7 @@ require_once dirname(__DIR__) . '/lib/Companion.php';
 
 class Plugin_Modsecurity extends Plugin
 {
-    const VERSION = '0.5.3';
+    const VERSION = '0.5.4';
 
     protected function _init()
     {

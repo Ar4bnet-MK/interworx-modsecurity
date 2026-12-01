@@ -1,7 +1,7 @@
 # ModSecurity by MK (InterWorx)
 
 **Author / Owner:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (MK)  
-**Version:** 0.5.3  
+**Version:** 0.5.4  
 **Platform:** InterWorx 8 (NodeWorx / SiteWorx)
 
 cPanel-like ModSecurity (WAF) management for InterWorx: setup, OWASP CRS, domains, vendors, rules, hits, whitelist, and Fail2Ban bridge.
@@ -55,9 +55,9 @@ Prefer the hub UI? Install **SecureWorx by MK** and use **Install Stack**.
 
 ```bash
 curl -L -o interworx-modsecurity.tar.gz \
-  https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.3.tar.gz
+  https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.4.tar.gz
 tar -xzf interworx-modsecurity.tar.gz
-cd interworx-modsecurity-0.5.3
+cd interworx-modsecurity-0.5.4
 ./install.sh fresh
 ```
 

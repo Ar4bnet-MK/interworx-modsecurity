@@ -73,10 +73,6 @@
       line-height: 1.25;
       font-weight: 750;
     }
-    .ar {
-      direction: rtl;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    }
     p {
       margin: 0 0 12px;
       color: var(--muted);
@@ -103,7 +99,6 @@
       font-size: 14px;
       line-height: 1.55;
     }
-    .ar ul { padding-left: 0; padding-right: 18px; }
     .links {
       display: flex;
       flex-wrap: wrap;
@@ -156,20 +151,12 @@
       If you believe this is a false positive, contact the site administrator.
     </p>
 
-    <div class="reasons ar">
-      <strong>تم حظر الوصول — أمان MK</strong>
-      <p style="margin:0 0 10px">
-        تم منع هذا الطلب بواسطة أنظمة الحماية على الخادم
-        (مود سيكيورتي و/أو فيل تو بان). إذا كنت ترى أن الحظر غير صحيح، تواصل مع مسؤول الموقع.
-      </p>
-    </div>
-
     <div class="reasons">
-      <strong>Why this happens / لماذا يحدث هذا</strong>
+      <strong>Why this happens</strong>
       <ul>
         <li>Suspicious URL, payload, or bot pattern (WAF / ModSecurity)</li>
         <li>Repeated abuse or banned IP (Fail2Ban)</li>
-        <li>طلب مشبوه أو عنوان IP محظور مؤقتًا</li>
+        <li>Automated scanner / exploit probe against this host</li>
       </ul>
     </div>
 

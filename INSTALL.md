@@ -19,9 +19,9 @@ cd interworx-modsecurity
 cd /root
 mkdir -p /root/iworx-modsecurity-release
 cd /root/iworx-modsecurity-release
-curl -L -O https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.3.tar.gz
-tar -xzf interworx-modsecurity-0.5.3.tar.gz
-cd interworx-modsecurity-0.5.3
+curl -L -O https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.4.tar.gz
+tar -xzf interworx-modsecurity-0.5.4.tar.gz
+cd interworx-modsecurity-0.5.4
 ```
 
 ## 2. Run installer
