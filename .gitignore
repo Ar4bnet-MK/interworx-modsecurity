@@ -1,0 +1,9 @@
+.DS_Store
+*.swp
+plugin/var/*
+!plugin/var/.gitkeep
+*.tar.gz
+.env
+*credentials*
+*secret*
+github_pat*

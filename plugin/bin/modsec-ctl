@@ -1,0 +1,82 @@
+#!/usr/bin/env php
+<?php
+/**
+ * CLI helper for the InterWorx ModSecurity plugin.
+ */
+
+$root = dirname(__DIR__);
+require_once $root . '/lib/Paths.php';
+require_once $root . '/lib/State.php';
+require_once $root . '/lib/RootExec.php';
+require_once $root . '/lib/Status.php';
+require_once $root . '/lib/Hits.php';
+require_once $root . '/lib/Domains.php';
+require_once $root . '/lib/Vendors.php';
+require_once $root . '/lib/Rules.php';
+require_once $root . '/lib/Deploy.php';
+require_once $root . '/lib/Installer.php';
+
+$cmd = isset($argv[1]) ? $argv[1] : 'help';
+
+switch ($cmd) {
+    case 'status':
+        echo json_encode(Plugin_Modsecurity_Status::collect(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+
+    case 'hits':
+        $limit = isset($argv[2]) ? (int)$argv[2] : 50;
+        echo json_encode(Plugin_Modsecurity_Hits::recent($limit), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+
+    case 'top':
+        $limit = isset($argv[2]) ? (int)$argv[2] : 20;
+        echo json_encode(Plugin_Modsecurity_Hits::topRules($limit), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+
+    case 'domains':
+        echo json_encode(Plugin_Modsecurity_Domains::listAll(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+
+    case 'vendors':
+        echo json_encode(Plugin_Modsecurity_Vendors::listAll(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+
+    case 'rules':
+        if (isset($argv[2])) {
+            echo json_encode(Plugin_Modsecurity_Rules::findById($argv[2]), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        } else {
+            echo json_encode(Plugin_Modsecurity_Rules::listFiles(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        }
+        break;
+
+    case 'detect':
+        echo json_encode(Plugin_Modsecurity_Installer::detect(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+
+    case 'setup':
+        $mode = isset($argv[2]) ? $argv[2] : 'adopt';
+        $r = Plugin_Modsecurity_Installer::setup($mode);
+        echo json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        exit(!empty($r['ok']) ? 0 : 1);
+
+    case 'configtest':
+        $r = Plugin_Modsecurity_Deploy::configtest();
+        echo json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        exit(($r['ok'] === true) ? 0 : (($r['ok'] === false) ? 1 : 3));
+
+    case 'deploy':
+        $r = Plugin_Modsecurity_Deploy::deploy(false);
+        echo json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        exit(!empty($r['ok']) ? 0 : 2);
+
+    case 'state':
+        echo json_encode(Plugin_Modsecurity_State::load(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
+        break;
+
+    case 'help':
+    default:
+        fwrite(STDERR, "Usage: modsec-ctl <status|detect|setup [adopt|fresh]|hits|top|domains|vendors|rules|configtest|deploy|state|help>\n");
+        fwrite(STDERR, "setup adopt  = integrate existing ModSecurity\n");
+        fwrite(STDERR, "setup fresh  = install packages + configure + integrate\n");
+        exit($cmd === 'help' ? 0 : 1);
+}

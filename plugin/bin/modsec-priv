@@ -1,0 +1,209 @@
+#!/bin/bash
+# Privileged helper for InterWorx ModSecurity plugin.
+set -euo pipefail
+umask 022
+
+PRIV_DIR="/usr/local/interworx/plugins/modsecurity"
+STAGING="/var/lib/iworx-modsecurity/staging"
+SUDOERS_SRC="$STAGING/iworx-modsecurity.sudoers"
+SUDOERS_DST="/etc/sudoers.d/iworx-modsecurity"
+STATE_ROOT="/var/lib/iworx-modsecurity"
+
+cmd="${1:-}"
+
+fix_state_ownership() {
+  mkdir -p "$STATE_ROOT/state" "$STATE_ROOT/hits" "$STAGING"
+  chown -R iworx:iworx "$STATE_ROOT"
+  chmod 755 "$STATE_ROOT" "$STATE_ROOT/state" "$STATE_ROOT/hits" "$STAGING"
+}
+
+case "$cmd" in
+  configtest)
+    /usr/sbin/apachectl -t
+    ;;
+  modules)
+    /usr/sbin/httpd -M 2>/dev/null | grep -E 'security2_module|unique_id_module' || true
+    ;;
+  graceful)
+    /usr/sbin/apachectl -t
+    /usr/sbin/apachectl graceful
+    ;;
+  install-packages)
+    if command -v dnf >/dev/null 2>&1; then
+      dnf -y install mod_security mod_security_crs
+    else
+      yum -y install mod_security mod_security_crs
+    fi
+    ;;
+  fix-audit)
+    if [ -d /var/log/httpd ]; then
+      chmod 711 /var/log/httpd || true
+    fi
+    mkdir -p /var/log/httpd/modsec_audit
+    chown apache:apache /var/log/httpd/modsec_audit || true
+    chmod 750 /var/log/httpd/modsec_audit || true
+    touch /var/log/httpd/modsec_audit.log || true
+    chown apache:apache /var/log/httpd/modsec_audit.log || true
+    chmod 640 /var/log/httpd/modsec_audit.log || true
+    mkdir -p /var/lib/mod_security
+    chown apache:root /var/lib/mod_security || true
+    chmod 770 /var/lib/mod_security || true
+    echo "audit paths ready"
+    ;;
+  apply-setup)
+    fix_state_ownership
+    mkdir -p /etc/httpd/modsecurity.d/managed/domains \
+             /etc/httpd/modsecurity.d/managed/vendors \
+             /etc/httpd/modsecurity.d/managed/backups \
+             /etc/httpd/modsecurity.d/local_rules \
+             /etc/httpd/modsecurity.d/activated_rules
+
+    if [ -f "$SUDOERS_SRC" ]; then
+      cp -f "$SUDOERS_SRC" "$SUDOERS_DST"
+      chmod 440 "$SUDOERS_DST"
+      visudo -cf "$SUDOERS_DST"
+    fi
+
+    if [ -f "$STAGING/files.json" ]; then
+      STAGING="$STAGING" php -r '
+        $staging = getenv("STAGING");
+        $m = json_decode((string)@file_get_contents($staging . "/files.json"), true) ?: [];
+        foreach ($m as $path => $blob) {
+          if (!is_file($blob)) { continue; }
+          $dir = dirname($path);
+          if (!is_dir($dir)) { mkdir($dir, 0755, true); }
+          file_put_contents($path, file_get_contents($blob));
+          chmod($path, 0644);
+          echo "wrote $path\n";
+        }
+      '
+    fi
+
+    /usr/sbin/apachectl -t
+    echo "apply-setup ok"
+    ;;
+  crs-enable:*)
+    f="${cmd#crs-enable:}"
+    f="$(basename "$f")"
+    case "$f" in
+      REQUEST-*.conf|RESPONSE-*.conf) ;;
+      *) echo "invalid file" >&2; exit 1 ;;
+    esac
+    DIR="/etc/httpd/modsecurity.d/activated_rules"
+    if [ -e "$DIR/$f.disabled" ] && [ ! -e "$DIR/$f" ]; then
+      mv -f "$DIR/$f.disabled" "$DIR/$f"
+    fi
+    /usr/sbin/apachectl -t
+    /usr/sbin/apachectl graceful
+    echo "crs-enable ok $f"
+    ;;
+  crs-disable:*)
+    f="${cmd#crs-disable:}"
+    f="$(basename "$f")"
+    case "$f" in
+      REQUEST-901-INITIALIZATION.conf|REQUEST-949-BLOCKING-EVALUATION.conf|RESPONSE-959-BLOCKING-EVALUATION.conf|RESPONSE-980-CORRELATION.conf)
+        echo "refuse disable core file $f" >&2; exit 1 ;;
+      REQUEST-*.conf|RESPONSE-*.conf) ;;
+      *) echo "invalid file" >&2; exit 1 ;;
+    esac
+    DIR="/etc/httpd/modsecurity.d/activated_rules"
+    if [ -e "$DIR/$f" ] && [ ! -e "$DIR/$f.disabled" ]; then
+      mv -f "$DIR/$f" "$DIR/$f.disabled"
+    fi
+    /usr/sbin/apachectl -t
+    /usr/sbin/apachectl graceful
+    echo "crs-disable ok $f"
+    ;;
+  apply-managed)
+    fix_state_ownership
+    # Deletes first
+    if [ -f "$STAGING/delete.list" ]; then
+      while IFS= read -r path || [ -n "$path" ]; do
+        path="$(echo "$path" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+        [ -z "$path" ] && continue
+        case "$path" in
+          /etc/httpd/modsecurity.d/managed/*|/etc/httpd/modsecurity.d/crs-setup.conf|/etc/httpd/conf.d/zz-iworx-modsecurity-managed.conf|/etc/httpd/modsecurity.d/00-iworx-whitelist.conf|/etc/httpd/modsecurity.d/00-iworx-self-allow.conf)
+            rm -f "$path" && echo "deleted $path"
+            ;;
+          *)
+            echo "refuse delete: $path" >&2
+            exit 1
+            ;;
+        esac
+      done < "$STAGING/delete.list"
+    fi
+    if [ -f "$STAGING/files.json" ]; then
+      STAGING="$STAGING" php -r '
+        $staging = getenv("STAGING");
+        $m = json_decode((string)@file_get_contents($staging . "/files.json"), true) ?: [];
+        $allowed = false;
+        foreach ($m as $path => $blob) {
+          $ok = (strpos($path, "/etc/httpd/modsecurity.d/managed/") === 0)
+            || $path === "/etc/httpd/modsecurity.d/crs-setup.conf"
+            || $path === "/etc/httpd/conf.d/zz-iworx-modsecurity-managed.conf"
+            || $path === "/etc/httpd/modsecurity.d/00-iworx-whitelist.conf"
+            || $path === "/etc/httpd/modsecurity.d/00-iworx-self-allow.conf"
+            || (strpos($path, "/etc/httpd/modsecurity.d/activated_rules/") === 0);
+          if (!$ok) { fwrite(STDERR, "refuse write: $path\n"); exit(1); }
+          if (!is_file($blob)) { continue; }
+          $dir = dirname($path);
+          if (!is_dir($dir)) { mkdir($dir, 0755, true); }
+          file_put_contents($path, file_get_contents($blob));
+          chmod($path, 0644);
+          echo "wrote $path\n";
+        }
+      '
+    fi
+    /usr/sbin/apachectl -t
+    reload=1
+    if [ -f "$STAGING/reload.flag" ]; then
+      reload="$(tr -d '[:space:]' < "$STAGING/reload.flag")"
+    fi
+    if [ "$reload" = "1" ]; then
+      /usr/sbin/apachectl graceful
+    fi
+    echo "apply-managed ok"
+    ;;
+  install-companion-fail2ban)
+    SRC_FILE="$STAGING/companion-src.path"
+    if [ ! -f "$SRC_FILE" ]; then
+      echo "missing companion-src.path" >&2
+      exit 1
+    fi
+    SRC="$(tr -d '[:space:]' < "$SRC_FILE")"
+    case "$SRC" in
+      /root/iworx-fail2ban-release/interworx-fail2ban-*|\
+      /usr/local/src/interworx-fail2ban-*|\
+      /opt/iworx/interworx-fail2ban-*)
+        ;;
+      *)
+        echo "refuse companion src: $SRC" >&2
+        exit 1
+        ;;
+    esac
+    if [ ! -d "$SRC/plugin" ] || [ ! -f "$SRC/plugin/plugin.ini" ]; then
+      echo "invalid Fail2Ban package: $SRC" >&2
+      exit 1
+    fi
+    DST="/usr/local/interworx/plugins/fail2ban"
+    mkdir -p "$DST"
+    if command -v rsync >/dev/null 2>&1; then
+      rsync -a --delete --exclude 'var/*' --exclude '.git' "$SRC/plugin/" "$DST/"
+    else
+      cp -a "$SRC/plugin/." "$DST/"
+    fi
+    mkdir -p "$DST/var"
+    touch "$DST/var/.gitkeep"
+    chown -R iworx:iworx "$DST"
+    if [ -f "$DST/bin/f2b-priv" ]; then
+      chown root:root "$DST/bin/f2b-priv"
+      chmod 755 "$DST/bin/f2b-priv"
+    fi
+    chmod 755 "$DST/bin/f2b-ctl" "$DST/bin/smoke-test.sh" 2>/dev/null || true
+    echo "companion-fail2ban copied from $SRC"
+    ;;
+  *)
+    echo "Usage: modsec-priv <configtest|modules|graceful|install-packages|fix-audit|apply-setup|apply-managed|install-companion-fail2ban>" >&2
+    exit 2
+    ;;
+esac

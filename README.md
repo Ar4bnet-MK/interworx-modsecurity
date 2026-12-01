@@ -1,0 +1,88 @@
+# ModSecurity by MK (InterWorx)
+
+**Author / Owner:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (MK)  
+**Version:** 0.5.2  
+**Platform:** InterWorx 8 (NodeWorx / SiteWorx)
+
+cPanel-like ModSecurity (WAF) management for InterWorx: setup, OWASP CRS, domains, vendors, rules, hits, whitelist, and Fail2Ban bridge.
+
+> Maintained **only** by **Ar4bnet-MK**. This project does **not** accept outside contributors or pull requests.
+
+---
+
+## Features
+
+- Fresh / Adopt setup with auto server-IP whitelist
+- OWASP CRS vendor/file toggles
+- Per-domain On/Off + rule exclusions (SiteWorx capable)
+- Hits viewer (Host vs Client IP)
+- Global IP whitelist
+- Auto bridge to Fail2Ban `apache-modsecurity` jail when Fail2Ban by MK is present
+- Optional stack install: ModSecurity + Fail2Ban together
+
+---
+
+## Quick install (recommended)
+
+Run as **root** on an InterWorx server.
+
+```bash
+# Clone
+git clone https://github.com/Ar4bnet-MK/interworx-modsecurity.git
+cd interworx-modsecurity
+
+# Fresh server (install packages + configure + integrate)
+./install.sh fresh
+
+# Or adopt existing ModSecurity
+./install.sh adopt
+```
+
+### Maximum security (also install Fail2Ban by MK)
+
+```bash
+# Clone Fail2Ban package next to this repo, then:
+./install.sh stack
+# or:
+./install.sh fresh --with-fail2ban ../interworx-fail2ban
+```
+
+Prefer the hub UI? Install **SecureWorx by MK** and use **Install Stack**.
+
+---
+
+## Install from release tarball
+
+```bash
+curl -L -o interworx-modsecurity.tar.gz \
+  https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.2.tar.gz
+tar -xzf interworx-modsecurity.tar.gz
+cd interworx-modsecurity-0.5.2
+./install.sh fresh
+```
+
+---
+
+## After install
+
+1. Open **NodeWorx → Server → ModSecurity by MK**
+2. Use **Setup** if you installed with `plugin-only`
+3. Review **Hits**, **Domains**, **Vendors**, **Settings**
+
+Full steps: see [INSTALL.md](INSTALL.md).
+
+---
+
+## Related projects (same author)
+
+| Repo | Role |
+|------|------|
+| [interworx-secureworx](https://github.com/Ar4bnet-MK/interworx-secureworx) | Security hub — install both + On/Off dashboard |
+| [interworx-fail2ban](https://github.com/Ar4bnet-MK/interworx-fail2ban) | Fail2Ban jails, bans, whitelist |
+
+---
+
+## Ownership
+
+Copyright © 2026 **Ar4bnet-MK (MK)**. All rights reserved.  
+See [LICENSE](LICENSE). Outside contributions are not accepted.
