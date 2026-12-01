@@ -2,7 +2,8 @@
 
 - **GitHub:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK)
 - **Brand:** MK
-- **Product:** ModSecurity by MK
+- **Only allowed contributor on commits & releases:** Ar4bnet-MK
 
 This repository is owned and maintained exclusively by **Ar4bnet-MK**.  
-Outside contributors and pull requests are not accepted.
+Outside contributors, co-authors (`Co-authored-by`), and pull requests are **not accepted**.  
+Future releases must be published under **Ar4bnet-MK** only — see [CONTRIBUTING.md](CONTRIBUTING.md) and [BRAIN.md](BRAIN.md).
