@@ -19,6 +19,8 @@ class Plugin_Modsecurity_Installer
     const PLUGIN_INCLUDE = '/etc/httpd/conf.d/zz-iworx-modsecurity-managed.conf';
     // Official CRS exclusion toggle lives in managed/ (not site-specific custom rules).
     const APP_EXCLUSIONS = '/etc/httpd/modsecurity.d/managed/crs_exclusions.conf';
+    // Roundcube HTML-mail XSS false-positive fix (ARGS:_message → CRS 941xxx).
+    const ROUNDCUBE_EXCLUSIONS = '/etc/httpd/modsecurity.d/managed/roundcube_exclusions.conf';
     const SUDOERS = '/etc/sudoers.d/iworx-modsecurity';
     const PRIV = '/usr/local/interworx/plugins/modsecurity/bin/modsec-priv';
     const STAGING_DIR = '/var/lib/iworx-modsecurity/staging';
@@ -122,6 +124,7 @@ class Plugin_Modsecurity_Installer
         });
         $step('ensure_managed_engine', array(__CLASS__, 'ensureManagedEngine'));
         $step('ensure_app_exclusions', array(__CLASS__, 'ensureAppExclusions'));
+        $step('ensure_roundcube_exclusions', array(__CLASS__, 'ensureRoundcubeExclusions'));
         $step('ensure_plugin_include', array(__CLASS__, 'ensurePluginInclude'));
         $step('fix_audit_logging', array(__CLASS__, 'fixAuditLogging'));
         $step('configtest', array(__CLASS__, 'runConfigtest'));
@@ -559,6 +562,27 @@ CONF;
     }
 
     /**
+     * Roundcube (InterWorx /roundcube) posts HTML bodies in ARGS:_message.
+     * CRS XSS rules (941xxx) false-positive → 949110 deny → Roundcube UI
+     * mislabels that as "Connection Error (Failed to reach the server)!".
+     *
+     * @return array
+     */
+    public static function ensureRoundcubeExclusions()
+    {
+        $content = "# Managed by ModSecurity by MK — Roundcube HTML mail false-positive fix.\n"
+            . "# Roundcube POSTs HTML body in ARGS:_message (<p>, <style>, blockquotes, …).\n"
+            . "# OWASP CRS XSS rules (941xxx) score that as XSS → 949110 deny →\n"
+            . "# Roundcube UI shows \"Connection Error (Failed to reach the server)!\".\n"
+            . "# Scope: /roundcube only. Site WAF stays On for all other URIs.\n"
+            . "<IfModule mod_security2.c>\n"
+            . "  SecRule REQUEST_URI \"@rx ^/roundcube(/|$)\" \\\n"
+            . "    \"id:1599200,phase:1,pass,nolog,ctl:ruleRemoveById=941100-941999\"\n"
+            . "</IfModule>\n";
+        return self::writeRootFile(self::ROUNDCUBE_EXCLUSIONS, $content, 'Roundcube XSS exclusion installed');
+    }
+
+    /**
      * @return array
      */
     public static function ensurePluginInclude()
@@ -567,6 +591,7 @@ CONF;
             . "<IfModule mod_security2.c>\n"
             . "  IncludeOptional modsecurity.d/managed/engine.conf\n"
             . "  IncludeOptional modsecurity.d/managed/crs_exclusions.conf\n"
+            . "  IncludeOptional modsecurity.d/managed/roundcube_exclusions.conf\n"
             . "  IncludeOptional modsecurity.d/managed/whitelist.conf\n"
             . "  IncludeOptional modsecurity.d/managed/user_rules.conf\n"
             . "  IncludeOptional modsecurity.d/managed/disabled_rules.conf\n"

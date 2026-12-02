@@ -1,20 +1,21 @@
 # ModSecurity by MK — Architecture
 
 **Sole owner / only contributor:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (brand **MK**)  
-**Latest:** v0.5.4 · Homepage: https://addons.ar4bnet.com/product/interworx-modsecurity  
+**Latest:** v0.5.5 · Homepage: https://addons.ar4bnet.com/product/interworx-modsecurity  
 
 Outside contributors, co-authors, and pull requests are **not accepted**. Every commit and GitHub Release must be authored solely by **Ar4bnet-MK** (`info@ar4bnet.com`).
 
 ## Role
 
-cPanel-like ModSecurity (WAF) manager for InterWorx: Fresh/Adopt, CRS, domains, hits, whitelist, Fail2Ban bridge, MK branded blocked page.
+cPanel-like ModSecurity (WAF) manager for InterWorx: Fresh/Adopt, CRS, domains, hits, whitelist, Fail2Ban bridge, Roundcube HTML-mail exclusion, MK branded blocked page.
 
 ## Map (this product)
 
 ```
-NodeWorx / SiteWorx → ModSecurity by MK v0.5.4
+NodeWorx / SiteWorx → ModSecurity by MK v0.5.5
                          ├─► Apache ModSecurity integration
                          ├─► OWASP CRS vendors / rules / domains / hits
+                         ├─► managed/roundcube_exclusions.conf (/roundcube XSS FP fix)
                          ├─► Fail2Ban bridge (apache-modsecurity) when companion present
                          └─► MK blocked page
                                /usr/share/iworx-mk-security/blocked.html
@@ -23,13 +24,13 @@ NodeWorx / SiteWorx → ModSecurity by MK v0.5.4
 
 ## Comments
 
-- **Strength:** Full WAF ops on InterWorx; Host vs Client hits; replaces AlmaLinux default 403 page.
+- **Strength:** Full WAF ops on InterWorx; Host vs Client hits; Roundcube compose false-positive fixed by default; replaces AlmaLinux default 403 page.
 - **Risk:** Privileged helpers must use CLI PHP (not php-fpm); HTTPS apps may answer 200 before ModSec deny — ErrorDocument applies when Apache returns 403.
-- **SEO:** Topics include interworx, modsecurity, waf, owasp-crs, nodeworx, siteworx.
+- **SEO:** Topics include interworx, modsecurity, waf, owasp-crs, nodeworx, siteworx, roundcube.
 - **Next:** Panel smoke-test button; keep companion bridge in sync with Fail2Ban releases.
 - **Do not:** Merge outside PRs or publish with `Co-authored-by`.
 
 ## Related
 
-- [interworx-secureworx](https://github.com/Ar4bnet-MK/interworx-secureworx) — hub / stack · v0.1.3
-- [interworx-fail2ban](https://github.com/Ar4bnet-MK/interworx-fail2ban) — ban companion · v0.4.4
+- [interworx-secureworx](https://github.com/Ar4bnet-MK/interworx-secureworx) — hub / stack · v0.2.1
+- [interworx-fail2ban](https://github.com/Ar4bnet-MK/interworx-fail2ban) — ban companion · v0.4.5
