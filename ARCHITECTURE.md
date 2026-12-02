@@ -1,7 +1,7 @@
 # ModSecurity by MK — Architecture
 
 **Sole owner / only contributor:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (brand **MK**)  
-**Latest:** v0.5.5 · Homepage: https://addons.ar4bnet.com/product/interworx-modsecurity  
+**Latest:** v0.5.6 · Homepage: https://addons.ar4bnet.com/product/interworx-modsecurity  
 
 Outside contributors, co-authors, and pull requests are **not accepted**. Every commit and GitHub Release must be authored solely by **Ar4bnet-MK** (`info@ar4bnet.com`).
 
@@ -12,7 +12,7 @@ cPanel-like ModSecurity (WAF) manager for InterWorx: Fresh/Adopt, CRS, domains, 
 ## Map (this product)
 
 ```
-NodeWorx / SiteWorx → ModSecurity by MK v0.5.5
+NodeWorx / SiteWorx → ModSecurity by MK v0.5.6
                          ├─► Apache ModSecurity integration
                          ├─► OWASP CRS vendors / rules / domains / hits
                          ├─► managed/roundcube_exclusions.conf (/roundcube XSS FP fix)
@@ -32,5 +32,5 @@ NodeWorx / SiteWorx → ModSecurity by MK v0.5.5
 
 ## Related
 
-- [interworx-secureworx](https://github.com/Ar4bnet-MK/interworx-secureworx) — hub / stack · v0.2.1
+- [interworx-secureworx](https://github.com/Ar4bnet-MK/interworx-secureworx) — hub / stack · v0.2.2
 - [interworx-fail2ban](https://github.com/Ar4bnet-MK/interworx-fail2ban) — ban companion · v0.4.5

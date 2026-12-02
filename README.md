@@ -1,7 +1,7 @@
 # ModSecurity by MK (InterWorx)
 
 **Author / Owner:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (MK)  
-**Version:** 0.5.5  
+**Version:** 0.5.6  
 **Platform:** InterWorx 8 (NodeWorx / SiteWorx)
 
 [![Release](https://img.shields.io/github/v/release/Ar4bnet-MK/interworx-modsecurity?style=flat-square)](https://github.com/Ar4bnet-MK/interworx-modsecurity/releases)
@@ -23,8 +23,8 @@ Part of the **MK InterWorx** stack: SecureWorx (hub) → ModSecurity (WAF) + Fai
 ```mermaid
 flowchart TB
   OP["Operator<br/><small>NodeWorx / root</small>"]
-  SW["SecureWorx by MK<br/><small>hub · v0.2.1</small>"]
-  MS["ModSecurity by MK<br/><small>WAF · v0.5.5</small>"]
+  SW["SecureWorx by MK<br/><small>hub · v0.2.2</small>"]
+  MS["ModSecurity by MK<br/><small>WAF · v0.5.6</small>"]
   F2B["Fail2Ban by MK<br/><small>bans · v0.4.5</small>"]
   AP["Apache + ModSec"]
   CRS["OWASP CRS"]
@@ -67,7 +67,7 @@ flowchart TB
 - Hits viewer (Host vs Client IP)
 - Global IP whitelist
 - Auto bridge to Fail2Ban `apache-modsecurity` jail when Fail2Ban by MK is present
-- Built-in Roundcube HTML-mail exclusion (`/roundcube` XSS false-positive fix)
+- Built-in Roundcube HTML-mail exclusion (`ARGS:_message` CRS false-positive fix on `/roundcube`)
 - Optional stack install: ModSecurity + Fail2Ban together
 
 ---
@@ -105,9 +105,9 @@ Prefer the hub UI? Install **SecureWorx by MK** and use **Install Stack**.
 
 ```bash
 curl -L -o interworx-modsecurity.tar.gz \
-  https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.5.tar.gz
+  https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.6.tar.gz
 tar -xzf interworx-modsecurity.tar.gz
-cd interworx-modsecurity-0.5.5
+cd interworx-modsecurity-0.5.6
 ./install.sh fresh
 ```
 
@@ -127,21 +127,34 @@ Full steps: see [INSTALL.md](INSTALL.md).
 
 ### Roundcube shows “Connection Error (Failed to reach the server)!” when sending HTML mail
 
-**Cause:** Not a mail daemon or network failure. Roundcube posts the HTML body in `ARGS:_message`. OWASP CRS XSS rules (`941xxx`) score legitimate HTML (`<p>`, `<style>`, blockquotes, …) as XSS → anomaly score → rule `949110` deny (HTTP 403). Roundcube mislabels that 403 as a connection error.
+**Cause:** Not a mail daemon or network failure. Roundcube posts the HTML body in `ARGS:_message`. OWASP CRS scores legitimate HTML (quotes, `<style>`, markdown classes, `mailto:`, …) as **XSS (`941xxx`) and/or RCE (`932xxx`)** → anomaly score → rule `949110` deny (HTTP 403). Roundcube mislabels that 403 as a connection error.
 
-**Fix (included in v0.5.5+):** Fresh/Adopt install writes:
+**Fix (included in v0.5.6+):** Fresh/Adopt install writes:
 
-- `/etc/httpd/modsecurity.d/managed/roundcube_exclusions.conf` — disables CRS XSS (`941100–941999`) only for URI `/roundcube`
+- `/etc/httpd/modsecurity.d/managed/roundcube_exclusions.conf` — removes `ARGS:_message` from CRS attack rule families on URI `/roundcube` (login/auth still scanned)
 - Include line in `/etc/httpd/conf.d/zz-iworx-modsecurity-managed.conf`
 
 **Manual fix on an older install (root):**
 
 ```bash
 cat > /etc/httpd/modsecurity.d/managed/roundcube_exclusions.conf <<'EOF'
-# Roundcube HTML mail — disable CRS XSS on /roundcube only
+# Roundcube HTML mail — exclude ARGS:_message from CRS attack rules on /roundcube only
 <IfModule mod_security2.c>
-  SecRule REQUEST_URI "@rx ^/roundcube(/|$)" \
-    "id:1599200,phase:1,pass,nolog,ctl:ruleRemoveById=941100-941999"
+  SecRule REQUEST_URI "@beginsWith /roundcube" \
+    "id:1599200,\
+     phase:1,\
+     pass,\
+     nolog,\
+     ctl:ruleRemoveTargetById=921100-921999;ARGS:_message,\
+     ctl:ruleRemoveTargetById=930100-930999;ARGS:_message,\
+     ctl:ruleRemoveTargetById=931100-931999;ARGS:_message,\
+     ctl:ruleRemoveTargetById=932100-932999;ARGS:_message,\
+     ctl:ruleRemoveTargetById=933100-933999;ARGS:_message,\
+     ctl:ruleRemoveTargetById=934100-934999;ARGS:_message,\
+     ctl:ruleRemoveTargetById=941100-941999;ARGS:_message,\
+     ctl:ruleRemoveTargetById=942100-942999;ARGS:_message,\
+     ctl:ruleRemoveTargetById=943100-943999;ARGS:_message,\
+     ctl:ruleRemoveTargetById=944100-944999;ARGS:_message"
 </IfModule>
 EOF
 
@@ -153,9 +166,9 @@ grep -q 'roundcube_exclusions.conf' /etc/httpd/conf.d/zz-iworx-modsecurity-manag
 apachectl -t && apachectl graceful
 ```
 
-**Confirm:** send HTML mail again from webmail. In ModSecurity **Hits**, you should no longer see `941xxx` / `949110` on `/roundcube/` for compose. Site WAF stays On for all other URIs.
+**Confirm:** send HTML mail again from webmail. In ModSecurity **Hits**, you should no longer see `941xxx` / `932xxx` / `949110` on `/roundcube/` for compose. Site WAF stays On for all other URIs.
 
-**Or upgrade:** install/upgrade to ModSecurity by MK **0.5.5+** (or re-run Setup → Adopt) so the plugin rewrites the managed Roundcube exclusion automatically.
+**Or upgrade:** install/upgrade to ModSecurity by MK **0.5.6+** (or re-run Setup → Adopt) so the plugin rewrites the managed Roundcube exclusion automatically.
 
 ---
 

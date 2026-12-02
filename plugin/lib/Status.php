@@ -39,7 +39,7 @@ class Plugin_Modsecurity_Status
             'httpd_syntax_ok' => !empty($syntax['ok']),
             'httpd_syntax' => $syntax,
             'packages' => self::packageVersions(),
-            'plugin_version' => '0.5.5',
+            'plugin_version' => '0.5.6',
             'warnings' => array(),
         );
         $data['warnings'] = self::buildWarnings($state, $data);

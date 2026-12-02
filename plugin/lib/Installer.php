@@ -571,15 +571,28 @@ CONF;
     public static function ensureRoundcubeExclusions()
     {
         $content = "# Managed by ModSecurity by MK — Roundcube HTML mail false-positive fix.\n"
-            . "# Roundcube POSTs HTML body in ARGS:_message (<p>, <style>, blockquotes, …).\n"
-            . "# OWASP CRS XSS rules (941xxx) score that as XSS → 949110 deny →\n"
+            . "# Roundcube POSTs HTML body in ARGS:_message (quotes, <style>, markdown classes, …).\n"
+            . "# CRS XSS (941xxx) + RCE (932xxx) + others false-positive → 949110 deny →\n"
             . "# Roundcube UI shows \"Connection Error (Failed to reach the server)!\".\n"
-            . "# Scope: /roundcube only. Site WAF stays On for all other URIs.\n"
+            . "# Scope: /roundcube only; only ARGS:_message is excluded (login/auth still scanned).\n"
             . "<IfModule mod_security2.c>\n"
-            . "  SecRule REQUEST_URI \"@rx ^/roundcube(/|$)\" \\\n"
-            . "    \"id:1599200,phase:1,pass,nolog,ctl:ruleRemoveById=941100-941999\"\n"
+            . "  SecRule REQUEST_URI \"@beginsWith /roundcube\" \\\n"
+            . "    \"id:1599200,\\\n"
+            . "     phase:1,\\\n"
+            . "     pass,\\\n"
+            . "     nolog,\\\n"
+            . "     ctl:ruleRemoveTargetById=921100-921999;ARGS:_message,\\\n"
+            . "     ctl:ruleRemoveTargetById=930100-930999;ARGS:_message,\\\n"
+            . "     ctl:ruleRemoveTargetById=931100-931999;ARGS:_message,\\\n"
+            . "     ctl:ruleRemoveTargetById=932100-932999;ARGS:_message,\\\n"
+            . "     ctl:ruleRemoveTargetById=933100-933999;ARGS:_message,\\\n"
+            . "     ctl:ruleRemoveTargetById=934100-934999;ARGS:_message,\\\n"
+            . "     ctl:ruleRemoveTargetById=941100-941999;ARGS:_message,\\\n"
+            . "     ctl:ruleRemoveTargetById=942100-942999;ARGS:_message,\\\n"
+            . "     ctl:ruleRemoveTargetById=943100-943999;ARGS:_message,\\\n"
+            . "     ctl:ruleRemoveTargetById=944100-944999;ARGS:_message\"\n"
             . "</IfModule>\n";
-        return self::writeRootFile(self::ROUNDCUBE_EXCLUSIONS, $content, 'Roundcube XSS exclusion installed');
+        return self::writeRootFile(self::ROUNDCUBE_EXCLUSIONS, $content, 'Roundcube ARGS:_message exclusion installed');
     }
 
     /**
