@@ -19,7 +19,6 @@ cPanel-like ModSecurity (WAF) management for InterWorx: setup, OWASP CRS, domain
 
 Part of the **MK InterWorx** stack: SecureWorx (hub) → ModSecurity (WAF) + Fail2Ban (bans) → Apache/CRS, bridge jail, MK blocked page, iptables.
 
-![MK InterWorx system map](docs/assets/system-map.png)
 
 ```mermaid
 flowchart TB
