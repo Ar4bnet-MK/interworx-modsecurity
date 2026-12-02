@@ -10,6 +10,12 @@ cPanel-like ModSecurity (WAF) management for InterWorx: setup, OWASP CRS, domain
 
 ---
 
+## Screenshot
+
+![ModSecurity by MK](docs/assets/modsecurity.png)
+
+---
+
 ## Features
 
 - Fresh / Adopt setup with auto server-IP whitelist
