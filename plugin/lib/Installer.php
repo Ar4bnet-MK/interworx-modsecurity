@@ -125,6 +125,7 @@ class Plugin_Modsecurity_Installer
         $step('ensure_managed_engine', array(__CLASS__, 'ensureManagedEngine'));
         $step('ensure_app_exclusions', array(__CLASS__, 'ensureAppExclusions'));
         $step('ensure_roundcube_exclusions', array(__CLASS__, 'ensureRoundcubeExclusions'));
+        $step('ensure_google_oauth_exclusions', array(__CLASS__, 'ensureGoogleOauthExclusions'));
         $step('ensure_plugin_include', array(__CLASS__, 'ensurePluginInclude'));
         $step('fix_audit_logging', array(__CLASS__, 'fixAuditLogging'));
         $step('configtest', array(__CLASS__, 'runConfigtest'));
@@ -593,6 +594,19 @@ CONF;
             . "     ctl:ruleRemoveTargetById=944100-944999;ARGS:_message\"\n"
             . "</IfModule>\n";
         return self::writeRootFile(self::ROUNDCUBE_EXCLUSIONS, $content, 'Roundcube ARGS:_message exclusion installed');
+    }
+
+    /**
+     * Per-domain Google OAuth callback exclusion (CRS 930120 / ARGS:scope).
+     * Regenerates managed/domains/{domain}.oauth-google.conf from plugin state;
+     * imports legacy *-google-oauth.conf hotfixes.
+     *
+     * @return array
+     */
+    public static function ensureGoogleOauthExclusions()
+    {
+        require_once __DIR__ . '/OauthGoogle.php';
+        return Plugin_Modsecurity_OauthGoogle::ensureAll(false);
     }
 
     /**

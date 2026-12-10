@@ -65,8 +65,33 @@ button{padding:4px 10px;cursor:pointer}
 
 {if $focus_domain}
 <div class="ms-card">
+  <strong>Google OAuth callback (false-positive mitigation):</strong> <span class="ms-code">{$focus_domain|escape}</span>
+  <p class="ms-muted">CRS <span class="ms-code">930120</span> matches <span class="ms-code">.profile</span> inside Google <span class="ms-code">ARGS:scope</span> (<span class="ms-code">userinfo.profile</span>) on <span class="ms-code">GET /auth/google/callback</span> → <span class="ms-code">949110</span>. This removes <strong>only</strong> <span class="ms-code">ARGS:scope</span> from rule <span class="ms-code">930120</span> for that path. ModSecurity stays On — not a WAF disable.</p>
+  <div class="ms-row">
+    Status:
+    {if $google_oauth}<span class="ms-badge ms-ok">On</span>{else}<span class="ms-badge ms-warn">Off</span>{/if}
+    {if !$safe_mode}
+      {if $google_oauth}
+      <form method="post" action="/nodeworx/modsecurity/domains?domain={$focus_domain|escape}" style="display:inline" onsubmit="return confirm('Disable Google OAuth callback exclusion for {$focus_domain|escape}?');">
+        <input type="hidden" name="csrf" value="{$csrf|escape}" />
+        <input type="hidden" name="ms_op" value="oauth_google_off" />
+        <input type="hidden" name="domain" value="{$focus_domain|escape}" />
+        <button type="submit">Turn Off</button>
+      </form>
+      {else}
+      <form method="post" action="/nodeworx/modsecurity/domains?domain={$focus_domain|escape}" style="display:inline">
+        <input type="hidden" name="csrf" value="{$csrf|escape}" />
+        <input type="hidden" name="ms_op" value="oauth_google_on" />
+        <input type="hidden" name="domain" value="{$focus_domain|escape}" />
+        <button type="submit">Allow Google OAuth callback</button>
+      </form>
+      {/if}
+    {/if}
+  </div>
+</div>
+<div class="ms-card">
   <strong>Per-domain rule exclusions:</strong> <span class="ms-code">{$focus_domain|escape}</span>
-  <p class="ms-muted">Removes specific CRS rule IDs only when Host matches this domain.</p>
+  <p class="ms-muted">Removes specific CRS rule IDs only when Host matches this domain (broader than OAuth target exclusion above).</p>
   <table class="ms-table">
     <tr><th>Rule ID</th><th>Action</th></tr>
     {foreach from=$exclusions item=eid}

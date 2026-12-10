@@ -22,6 +22,7 @@ require_once dirname(__DIR__) . '/lib/ServerIps.php';
 require_once dirname(__DIR__) . '/lib/Whitelist.php';
 require_once dirname(__DIR__) . '/lib/DisabledRules.php';
 require_once dirname(__DIR__) . '/lib/DomainExclusions.php';
+require_once dirname(__DIR__) . '/lib/OauthGoogle.php';
 require_once dirname(__DIR__) . '/lib/Bridge.php';
 require_once dirname(__DIR__) . '/lib/Csrf.php';
 require_once dirname(__DIR__) . '/lib/Preflight.php';
@@ -29,7 +30,7 @@ require_once dirname(__DIR__) . '/lib/Companion.php';
 
 class Plugin_Modsecurity extends Plugin
 {
-    const VERSION = '0.5.6';
+    const VERSION = '0.5.7';
 
     protected function _init()
     {
@@ -92,6 +93,16 @@ class Plugin_Modsecurity extends Plugin
     public function removeDomainExclusion($domain, $ruleId)
     {
         return Plugin_Modsecurity_DomainExclusions::remove($domain, $ruleId);
+    }
+
+    public function isGoogleOauthEnabled($domain)
+    {
+        return Plugin_Modsecurity_OauthGoogle::isEnabled($domain);
+    }
+
+    public function setGoogleOauthEnabled($domain, $enabled)
+    {
+        return Plugin_Modsecurity_OauthGoogle::setEnabled($domain, (bool)$enabled);
     }
 
     public function setVendorFileEnabled($file, $enabled)

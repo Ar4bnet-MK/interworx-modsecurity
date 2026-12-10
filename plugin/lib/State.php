@@ -23,6 +23,8 @@ class Plugin_Modsecurity_State
             'last_deploy_at' => null,
             'last_deploy_ok' => null,
             'setup_completed_at' => null,
+            // Domains with Google OAuth callback exclusion (CRS 930120 / ARGS:scope).
+            'google_oauth_domains' => array(),
             'notes' => 'Run Setup to install/configure and enable integration.',
         );
     }

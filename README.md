@@ -1,7 +1,7 @@
 # ModSecurity by MK (InterWorx)
 
 **Author / Owner:** [Ar4bnet-MK](https://github.com/Ar4bnet-MK) (MK)  
-**Version:** 0.5.6  
+**Version:** 0.5.7  
 **Platform:** InterWorx 8 (NodeWorx / SiteWorx)
 
 [![Release](https://img.shields.io/github/v/release/Ar4bnet-MK/interworx-modsecurity?style=flat-square)](https://github.com/Ar4bnet-MK/interworx-modsecurity/releases)
@@ -24,7 +24,7 @@ Part of the **MK InterWorx** stack: SecureWorx (hub) → ModSecurity (WAF) + Fai
 flowchart TB
   OP["Operator<br/><small>NodeWorx / root</small>"]
   SW["SecureWorx by MK<br/><small>hub · v0.2.2</small>"]
-  MS["ModSecurity by MK<br/><small>WAF · v0.5.6</small>"]
+  MS["ModSecurity by MK<br/><small>WAF · v0.5.7</small>"]
   F2B["Fail2Ban by MK<br/><small>bans · v0.4.5</small>"]
   AP["Apache + ModSec"]
   CRS["OWASP CRS"]
@@ -68,6 +68,7 @@ flowchart TB
 - Global IP whitelist
 - Auto bridge to Fail2Ban `apache-modsecurity` jail when Fail2Ban by MK is present
 - Built-in Roundcube HTML-mail exclusion (`ARGS:_message` CRS false-positive fix on `/roundcube`)
+- Per-domain **Google OAuth callback** exclusion (CRS `930120` / `ARGS:scope` only on `GET /auth/google/callback`)
 - Optional stack install: ModSecurity + Fail2Ban together
 
 ---
@@ -105,9 +106,9 @@ Prefer the hub UI? Install **SecureWorx by MK** and use **Install Stack**.
 
 ```bash
 curl -L -o interworx-modsecurity.tar.gz \
-  https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.6.tar.gz
+  https://github.com/Ar4bnet-MK/interworx-modsecurity/releases/latest/download/interworx-modsecurity-0.5.7.tar.gz
 tar -xzf interworx-modsecurity.tar.gz
-cd interworx-modsecurity-0.5.6
+cd interworx-modsecurity-0.5.7
 ./install.sh fresh
 ```
 
@@ -169,6 +170,36 @@ apachectl -t && apachectl graceful
 **Confirm:** send HTML mail again from webmail. In ModSecurity **Hits**, you should no longer see `941xxx` / `932xxx` / `949110` on `/roundcube/` for compose. Site WAF stays On for all other URIs.
 
 **Or upgrade:** install/upgrade to ModSecurity by MK **0.5.6+** (or re-run Setup → Adopt) so the plugin rewrites the managed Roundcube exclusion automatically.
+
+---
+
+### Google OAuth callback blocked (403 / MK Security page) — CRS 930120 / ARGS:scope
+
+**Cause:** Not Fail2Ban. Google’s OAuth `scope` query value contains `userinfo.profile`. OWASP CRS rule **`930120`** (OS File Access / LFI) matches the phrase **`.profile`** at **`ARGS:scope`**, then **`949110`** denies (HTTP 403). Seen on `GET /auth/google/callback` after moving a site to HTTPS.
+
+**Fix (included in v0.5.7+):** Per-domain toggle in **NodeWorx → ModSecurity by MK → Domains → (select domain) → Allow Google OAuth callback**.
+
+Writes:
+
+- `/etc/httpd/modsecurity.d/managed/domains/{domain}.oauth-google.conf`
+- Loaded via existing `IncludeOptional modsecurity.d/managed/domains/*.conf`
+- Persisted in plugin state (`google_oauth_domains`) so Setup / Adopt / ManagedApply regenerate it
+- Legacy hotfixes named `{domain}-google-oauth.conf` are imported automatically
+
+Semantics (narrow — same as production hotfix):
+
+- Method: **GET** only
+- Host: selected domain + optional `www`
+- Path: **`REQUEST_FILENAME`** exact `/auth/google/callback` (not full `REQUEST_URI` with query)
+- Action: `ctl:ruleRemoveTargetById=930120;ARGS:scope` **only**
+
+Does **not** disable ModSecurity, `/auth/*`, rule 930120 globally, Google IPs, or other query args. Other rules still scan `ARGS:scope` (e.g. `etc/passwd` still blocked).
+
+**Confirm:**
+
+1. Normal Google callback with `userinfo.profile` in `scope` → not blocked by 930120/949110
+2. Same path with malicious `scope` (e.g. `etc/passwd`) → still denied by other CRS rules
+3. Other vhosts unchanged unless the toggle is enabled for them
 
 ---
 
